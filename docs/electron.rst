@@ -104,50 +104,25 @@ Sandbox permissions
 -------------------
 
 The standard sandbox :ref:`sandbox-permissions:Permissions guidelines` also
-apply to Electron applications. However, Electron's Wayland support is still
-experimental. So for display access, only X11 should be used as the default
-configuration. This will make Electron use Xwayland in a Wayland session and
-nothing else is required.
-
-The sample app also configures PulseAudio for sound and enables network
-access:
+apply to Electron applications. The sample app also configures PulseAudio for
+sound and enables network access:
 
 .. code-block:: yaml
 
   finish-args:
     - --share=ipc
     - --device=dri
-    - --socket=x11
+    - --socket=wayland
+    - --socket=fallback-x11
     - --socket=pulseaudio
     - --share=network
-    - --env=ELECTRON_TRASH=gio
-
-To allow experimental `native Wayland` support in Electron>=20, the
-``--ozone-platform-hint=auto`` flag can be passed to the program. `auto`
-will choose Wayland when the current session is running under Wayland and
-Xwayland or X11 otherwise.
-
-It's recommended to leave actually `enabling` Wayland up to the user for now,
-i.e. set ``--socket=x11`` in the manifest. Wayland can then be tested with::
-
-  flatpak run --socket=wayland org.flathub.electron-sample-app
 
 Enable native Wayland support by default
 ````````````````````````````````````````
 
-.. note::
-
-  Native Wayland support in Electron is still experimental and often unstable.
-  It is advised to stick with the X11/Xwayland configuration above as the
-  default.
-
-To make native Wayland the `default` for users, ``--socket=fallback-x11``
-and ``--socket=wayland`` must be used in the manifest.
-
-For Electron versions between 17 and 27, client-side window decorations under
-native Wayland can be enabled by passing
-``--enable-features=WaylandWindowDecorations`` to the program. For newer
-versions of Electron , this isn't necessary anymore.
+Applications running Electron>=38 will automatically infer which display server
+to run from the ``$XDG_SESSION_TYPE`` environmental variable. If you would like to run
+in x11, you can pass ``--ozone-platform=x11`` as an environmental variable.
 
 Electron uses ``libnotify`` on Linux to provide desktop notifications.
 `Since version 0.8.0 <https://gitlab.gnome.org/GNOME/libnotify/-/merge_requests/27>`_ libnotify
