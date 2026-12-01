@@ -331,7 +331,7 @@ if they are available.
 Multi-architecture workflow
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-This uses Gitlab.com's `hosted aarch64 runners <https://docs.gitlab.com/ci/runners/hosted_runners/linux/#machine-types-available-for-linux---arm64>`_ for building on aarch64.
+This uses Gitlab.com's `hosted aarch64 runners <https://docs.gitlab.com/ci/runners/hosted_runners/linux/#machine-types-available-for-linux-arm64>`_ for building on aarch64.
 
 .. code-block:: yaml
 

@@ -104,50 +104,25 @@ Sandbox permissions
 -------------------
 
 The standard sandbox :ref:`sandbox-permissions:Permissions guidelines` also
-apply to Electron applications. However, Electron's Wayland support is still
-experimental. So for display access, only X11 should be used as the default
-configuration. This will make Electron use Xwayland in a Wayland session and
-nothing else is required.
-
-The sample app also configures PulseAudio for sound and enables network
-access:
+apply to Electron applications. The sample app also configures PulseAudio for
+sound and enables network access:
 
 .. code-block:: yaml
 
   finish-args:
     - --share=ipc
     - --device=dri
-    - --socket=x11
+    - --socket=wayland
+    - --socket=fallback-x11
     - --socket=pulseaudio
     - --share=network
-    - --env=ELECTRON_TRASH=gio
-
-To allow experimental `native Wayland` support in Electron>=20, the
-``--ozone-platform-hint=auto`` flag can be passed to the program. `auto`
-will choose Wayland when the current session is running under Wayland and
-Xwayland or X11 otherwise.
-
-It's recommended to leave actually `enabling` Wayland up to the user for now,
-i.e. set ``--socket=x11`` in the manifest. Wayland can then be tested with::
-
-  flatpak run --socket=wayland org.flathub.electron-sample-app
 
 Enable native Wayland support by default
 ````````````````````````````````````````
 
-.. note::
-
-  Native Wayland support in Electron is still experimental and often unstable.
-  It is advised to stick with the X11/Xwayland configuration above as the
-  default.
-
-To make native Wayland the `default` for users, ``--socket=fallback-x11``
-and ``--socket=wayland`` must be used in the manifest.
-
-For Electron versions between 17 and 27, client-side window decorations under
-native Wayland can be enabled by passing
-``--enable-features=WaylandWindowDecorations`` to the program. For newer
-versions of Electron , this isn't necessary anymore.
+Applications running Electron>=38 will automatically infer which display server
+to run from the ``$XDG_SESSION_TYPE`` environmental variable. If you would like to run
+in x11, you can pass ``--ozone-platform=x11`` as an environmental variable.
 
 Electron uses ``libnotify`` on Linux to provide desktop notifications.
 `Since version 0.8.0 <https://gitlab.gnome.org/GNOME/libnotify/-/merge_requests/27>`_ libnotify
@@ -319,7 +294,7 @@ The preferred way of fixing this, is not a patch, but a build-time edit using ``
 
 Make setProgressBar and setBadgeCount work
 -------------------------------------------
-The `setProgressBar <https://www.electronjs.org/docs/latest/api/browser-window#winsetprogressbarprogress-options>`_ and `setBadgeCount <https://www.electronjs.org/docs/latest/api/app#appsetbadgecountcount-linux-macos>`_ functions allow showing a progress bar and a badge count in the window icon. It is implemented under Linux using the `UnityLauncherAPI <https://wiki.ubuntu.com/Unity/LauncherAPI>`_. This API is not implemented on every desktop environment. A known desktop environment which implements this is KDE.
-It is also implemented by the popular `Dash to Dock <https://micheleg.github.io/dash-to-dock/>`_ GNOME extension and `Plank <https://launchpad.net/plank>`_.
+The `setProgressBar <https://www.electronjs.org/docs/latest/api/browser-window#winsetprogressbarprogress-options>`_ and `setBadgeCount <https://www.electronjs.org/docs/latest/api/app#appsetbadgecountcount-linux-macos>`_ functions allow showing a progress bar and a badge count in the window icon. It is implemented under Linux using the `UnityLauncherAPI <https://github.com/ubuntu/wiki-archives/blob/cf4f80944139970d233c56418b4dda3c0ff4b2a3/UbuntuWiki/U/Unity-LauncherAPI.wiki#L4>`_. This API is not implemented on every desktop environment. A known desktop environment which implements this is KDE.
+It is also implemented by the popular `Dash to Dock <https://ubuntu.github.io/dash-to-dock/>`_ GNOME extension and `Plank <https://launchpad.net/plank>`_.
 
 To make it work in Flatpak, the app needs to :ref:`use the correct desktop filename <use-correct-desktop-filename>` in its embedded `package.json` file. The Flatpak also needs the ``--talk-name=com.canonical.Unity`` permission. Electron versions earlier than v32 checks `checks if it's running on Unity or KDE <https://github.com/electron/electron/blob/fb88375ab4d2161dbf7e958a2a94c7c6d97dc84c/shell/browser/linux/unity_service.cc#L64>`_ before using the UnityLauncherAPI.
