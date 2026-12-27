@@ -89,8 +89,8 @@ to be identical wherever it is used, so it will only be saved once on disk.
 
 BaseApps are a relatively specialized concept and only some applications
 need to use them (the most common BaseApp is used for `Electron applications
-<https://github.com/flathub/io.atom.electron.BaseApp>`_). However, if your
-application uses a large, complex or specialized framework, it is a good
+<https://github.com/flathub/org.electronjs.Electron2.BaseApp>`_). However, if
+your application uses a large, complex or specialized framework, it is a good
 idea to check for available BaseApps before you start building.
 
 Extensions
